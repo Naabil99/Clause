@@ -1,31 +1,30 @@
 package com.example.clauseapp.ui.root
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-
-import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.example.clauseapp.ui.icons.AppIcons
-
 
 @Composable
 fun FloatingNavBar(
@@ -35,80 +34,60 @@ fun FloatingNavBar(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(50),   // pill shape
+        shape = RoundedCornerShape(50),
         tonalElevation = 3.dp,
-        shadowElevation = 8.dp,           // the "hovering" shadow
+        shadowElevation = 8.dp,
     ) {
-        Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppTabs.entries.forEach { dest ->
-                if (dest === current) {
-                    FilledTonalButton(
-                        onClick = { onSelect(dest) },
-                        shape = CircleShape,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                        colors = buttonColors(true)
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            val label = tabLabel(dest)
-                            Icon(
-                                imageVector = tabIcon(dest),
-                                contentDescription = label,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(text = label, maxLines = 1, softWrap = false)
-                        }
-                    }
-                } else {
-                    FilledTonalButton(
-                        onClick = { onSelect(dest) },
-                        shape = CircleShape,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                        colors = buttonColors()
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            val label = tabLabel(dest)
-                            Icon(
-                                imageVector = tabIcon(dest),
-                                contentDescription = label,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(text = label, maxLines = 1, softWrap = false)
-                        }
-                    }
-                }
+        Row(
+            modifier = Modifier.padding(6.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            AppTabs.entries.forEach { tab ->
+                NavBarItem(tab = tab, selected = tab == current, onClick = { onSelect(tab) })
             }
         }
     }
 }
 
-private fun tabIcon(selectedTab: AppTabs): ImageVector {
-    return when (selectedTab) {
-        AppTabs.DOCUMENTS -> AppIcons.Document
-        AppTabs.CHAT -> AppIcons.Chat
-    }
-}
-
-private fun tabLabel(selectedTab: AppTabs): String {
-    return when (selectedTab) {
-        AppTabs.DOCUMENTS -> "Documents"
-        AppTabs.CHAT -> "Chat"
-    }
-}
-
 @Composable
-private fun buttonColors(isActiveTab: Boolean = false): ButtonColors {
-    if (isActiveTab) {
-        return ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+private fun NavBarItem(
+    tab: AppTabs,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val containerColor by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = tween(200),
+        label = "${tab.name}_container"
+    )
+
+    val contentColor by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(200),
+        label = "${tab.name}_container",
+    )
+
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = containerColor))
+            .selectable(selected = selected, onClick = onClick, role = Role.Tab)
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            imageVector = tab.icon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = tab.label,
+            style = MaterialTheme.typography.labelMedium,
+            color = contentColor,
+            maxLines = 1,
         )
     }
-    return ButtonDefaults.textButtonColors(
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }

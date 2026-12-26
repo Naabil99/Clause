@@ -38,6 +38,7 @@ fun ChatPane(
     onSend: (String) -> Unit,
     onCitationClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     var input by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
@@ -57,7 +58,7 @@ fun ChatPane(
             items(messages, key = { it.id }) { msg -> MessageBubble(msg, onCitationClick) }
         }
         Row(
-            Modifier.fillMaxWidth().padding(8.dp),
+            Modifier.fillMaxWidth().padding(contentPadding).padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OutlinedTextField(
@@ -68,7 +69,9 @@ fun ChatPane(
             )
             Spacer(Modifier.width(8.dp))
             Button(onClick = {
-                if (input.isNotBlank()) { onSend(input.trim()); input = "" }
+                if (input.isNotBlank()) {
+                    onSend(input.trim()); input = ""
+                }
             }) { Text("Send") }
         }
     }

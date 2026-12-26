@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,7 +31,9 @@ fun DocumentPane(
     document: LegalDocument,
     highlightedId: String?,
     modifier: Modifier = Modifier,
-    onBack: (() -> Unit)? = null, // only used on phones
+    onBack: (() -> Unit)? = null,
+    onClose: (() -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     val listState = rememberLazyListState()
 
@@ -42,13 +46,23 @@ fun DocumentPane(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxHeight(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp, end = 16.dp, top = 16.dp,
+            bottom = 16.dp + contentPadding.calculateBottomPadding(),
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
             Column {
                 if (onBack != null) TextButton(onClick = onBack) { Text("← Back to chat") }
-                Text(document.title, style = MaterialTheme.typography.headlineSmall)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        document.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (onClose != null) TextButton(onClick = onClose) { Text("Close") }
+                }
             }
         }
         items(document.paragraphs, key = { it.id }) { p ->
