@@ -1,7 +1,9 @@
 package com.example.clauseapp.ui.root
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,8 +43,10 @@ fun SideNavBar(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val width by animateDpAsState(if (expanded) 200.dp else 72.dp)
-
+    val width by animateDpAsState(
+        targetValue = if (expanded) 200.dp else 72.dp,
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+    )
     Surface(
         modifier = modifier.fillMaxHeight().width(width),
         color = MaterialTheme.colorScheme.surfaceContainerLow,

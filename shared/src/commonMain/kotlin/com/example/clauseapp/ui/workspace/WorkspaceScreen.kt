@@ -1,5 +1,6 @@
 package com.example.clauseapp.ui.workspace
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -59,8 +60,7 @@ fun WorkspaceScreen(
 
     BoxWithConstraints(modifier) {
         val isCompact = maxWidth < 600.dp
-        val documentWeight = if (maxWidth >= 840.dp) 0.6f else 0.5f
-
+        val documentWeight by animateFloatAsState(if (maxWidth >= 840.dp) 0.6f else 0.5f)
         if (isCompact) {
             // PHONE: one pane at a time
             if (document != null && showDocumentOnPhone) {
