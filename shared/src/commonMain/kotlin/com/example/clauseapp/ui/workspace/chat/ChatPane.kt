@@ -1,5 +1,8 @@
 package com.example.clauseapp.ui.workspace.chat
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -8,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -25,12 +29,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.unit.dp
 import com.example.clauseapp.models.ChatMessage
+import androidx.compose.ui.input.key.*
 
 @Composable
 fun ChatPane(
@@ -42,6 +51,13 @@ fun ChatPane(
 ) {
     var input by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
+
+    val send = {
+        if (input.isNotBlank()) {
+            onSend(input.trim())
+            input = ""
+        }
+    }
 
     // Auto-scroll to the newest message
     LaunchedEffect(messages.size) {
@@ -65,13 +81,19 @@ fun ChatPane(
                 value = input,
                 onValueChange = { input = it },
                 placeholder = { Text("Ask about this contract…") },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).heightIn(max = 150.dp).onPreviewKeyEvent { event ->
+                    val isEnter = event.key == Key.Enter || event.key == Key.NumPadEnter
+                    if (isEnter && event.type == KeyEventType.KeyDown && !event.isShiftPressed) {
+                        send()
+                        true
+                    } else {
+                        false
+                    }
+                },
             )
             Spacer(Modifier.width(8.dp))
             Button(onClick = {
-                if (input.isNotBlank()) {
-                    onSend(input.trim()); input = ""
-                }
+                send()
             }) { Text("Send") }
         }
     }
@@ -83,8 +105,25 @@ private fun MessageBubble(msg: ChatMessage, onCitationClick: (String) -> Unit) {
         if (msg.fromUser) MaterialTheme.colorScheme.primaryContainer
         else MaterialTheme.colorScheme.surfaceVariant
 
+    var hasAppeared by rememberSaveable { mutableStateOf(false) }
+    val progress = remember { Animatable(if (hasAppeared) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (!hasAppeared) {
+            progress.animateTo(1f, tween(durationMillis = 250, easing = FastOutSlowInEasing))
+            hasAppeared = true
+        }
+    }
+
     Column(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().graphicsLayer {
+            val p = progress.value
+            alpha = p
+            translationY = (1f - p) * 24.dp.toPx()
+            scaleX = 0.92f + 0.08f * p
+            scaleY = 0.92f + 0.08f * p
+            // grow from bottom-right for your messages, bottom-left for the AI's
+            transformOrigin = TransformOrigin(if (msg.fromUser) 1f else 0f, 1f)
+        },
         horizontalAlignment = if (msg.fromUser) Alignment.End else Alignment.Start,
     ) {
         Surface(
