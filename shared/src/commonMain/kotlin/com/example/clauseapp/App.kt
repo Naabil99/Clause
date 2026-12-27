@@ -8,12 +8,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.clauseapp.ui.root.RootScreen
+import com.example.clauseapp.ui.theme.ClauseTheme
 import com.example.clauseapp.ui.workspace.WorkspaceScreen
 
 @Composable
 @Preview
 fun App() {
-    MaterialTheme {
+    ClauseTheme {
         Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
             RootScreen()
         }

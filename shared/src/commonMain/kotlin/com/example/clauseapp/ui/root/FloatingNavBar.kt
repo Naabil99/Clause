@@ -2,13 +2,11 @@ package com.example.clauseapp.ui.root
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -23,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
@@ -35,12 +34,14 @@ fun FloatingNavBar(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(50),
-        tonalElevation = 3.dp,
-        shadowElevation = 8.dp,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Row(
-            modifier = Modifier.padding(6.dp).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(4.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             AppTabs.entries.forEach { tab ->
                 NavBarItem(tab = tab, selected = tab == current, onClick = { onSelect(tab) })
@@ -55,25 +56,15 @@ private fun NavBarItem(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val containerColor by animateFloatAsState(
-        targetValue = if (selected) 1f else 0f,
-        animationSpec = tween(200),
-        label = "${tab.name}_container"
-    )
-
-    val contentColor by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.onSecondaryContainer
-        else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = tween(200),
-        label = "${tab.name}_container",
-    )
+    val contentColor = navItemContentColor(selected)
+    val containerColor = navItemContainerColor(selected)
 
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = containerColor))
             .selectable(selected = selected, onClick = onClick, role = Role.Tab)
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = 18.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
@@ -82,7 +73,6 @@ private fun NavBarItem(
             tint = contentColor,
             modifier = Modifier.size(20.dp),
         )
-        Spacer(Modifier.height(2.dp))
         Text(
             text = tab.label,
             style = MaterialTheme.typography.labelMedium,
@@ -90,4 +80,21 @@ private fun NavBarItem(
             maxLines = 1,
         )
     }
+}
+
+@Composable
+internal fun navItemContentColor(selected: Boolean): Color {
+    val color by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+        else MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    return color
+}
+
+@Composable
+internal fun navItemContainerColor(selected: Boolean): Float {
+    val containerColor by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+    )
+    return containerColor
 }

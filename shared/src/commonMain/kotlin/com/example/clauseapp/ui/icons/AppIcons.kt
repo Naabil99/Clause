@@ -75,4 +75,35 @@ object AppIcons {
                 horizontalLineTo(16f)
             }
         }.build()
+
+    val MenuIcon: ImageVector
+        get() = ImageVector.Builder(
+            name = "Menu",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                fill = SolidColor(Color.Black)
+            ) {
+                moveTo(3f, 5f)
+                horizontalLineTo(21f)
+                verticalLineTo(7f)
+                horizontalLineTo(3f)
+                close()
+
+                moveTo(3f, 11f)
+                horizontalLineTo(21f)
+                verticalLineTo(13f)
+                horizontalLineTo(3f)
+                close()
+
+                moveTo(3f, 17f)
+                horizontalLineTo(21f)
+                verticalLineTo(19f)
+                horizontalLineTo(3f)
+                close()
+            }
+        }.build()
 }
