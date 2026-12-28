@@ -1,8 +1,31 @@
 package com.example.clauseapp.models
 
+import kotlinx.serialization.Serializable
+
+@Serializable
+enum class FileType { PLAIN_TEXT }
+
+@Serializable
 data class DocParagraph(val id: String, val text: String)
 
-data class LegalDocument(val id: Int, val title: String, val paragraphs: List<DocParagraph>)
+@Serializable
+data class LegalDocument(
+    val id: Int,
+    val title: String,
+    val paragraphs: List<DocParagraph>,
+    val fileType: FileType = FileType.PLAIN_TEXT
+)
+
+@Serializable
+data class DocumentSummary(
+    val id: Int,
+    val title: String,
+    val paragraphCount: Int,
+    val fileType: FileType,
+)
+
+fun LegalDocument.toSummary() = DocumentSummary(id, title, paragraphs.size, fileType)
+
 
 data class ChatMessage(
     val id: Int,
