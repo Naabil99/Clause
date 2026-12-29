@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -15,8 +17,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,20 +28,52 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.clauseapp.models.DocumentSummary
 import com.example.clauseapp.models.LegalDocument
+import com.example.clauseapp.ui.common.LoadState
 import com.example.clauseapp.ui.icons.AppIcons
 
 private val MaxContentWidth = 720.dp // stops cards stretching on wide screens
 
 @Composable
 fun DocumentsScreen(
-    documents: List<LegalDocument>,
+    state: LoadState<List<DocumentSummary>>,
     selectedDocId: Int?,
-    onOpen: (LegalDocument) -> Unit,
+    onRetry: () -> Unit,
+    onOpen: (Int) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+) {
+    when (state) {
+        LoadState.Loading -> LoadingView(modifier, contentPadding)
+
+        is LoadState.Error -> ErrorView(
+            message = state.message,
+            onRetry = onRetry,
+            modifier = modifier,
+            contentPadding = contentPadding,
+        )
+
+        is LoadState.Success -> DocumentsList(
+            documents = state.data,
+            selectedDocId = selectedDocId,
+            onOpen = onOpen,
+            modifier = modifier,
+            contentPadding = contentPadding,
+        )
+    }
+}
+
+@Composable
+private fun DocumentsList(
+    documents: List<DocumentSummary>,
+    selectedDocId: Int?,
+    onOpen: (Int) -> Unit,
+    modifier: Modifier,
+    contentPadding: PaddingValues,
 ) {
     LazyColumn(
         modifier = modifier,
@@ -66,7 +102,7 @@ fun DocumentsScreen(
             DocumentCard(
                 document = doc,
                 isOpen = doc.id == selectedDocId,
-                onClick = { onOpen(doc) },
+                onClick = { onOpen(doc.id) },
             )
         }
     }
@@ -91,7 +127,7 @@ private fun Header(count: Int) {
 
 @Composable
 private fun DocumentCard(
-    document: LegalDocument,
+    document: DocumentSummary,
     isOpen: Boolean,
     onClick: () -> Unit,
 ) {
@@ -133,7 +169,7 @@ private fun DocumentCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "${document.paragraphs.size} paragraphs",
+                    text = "${document.paragraphCount} paragraphs",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -147,5 +183,48 @@ private fun DocumentCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun LoadingView(modifier: Modifier, contentPadding: PaddingValues) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(contentPadding).padding(32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CircularProgressIndicator()
+        Spacer(Modifier.height(16.dp))
+        Text("Loading documents…", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "The first load can take up to a minute while the free server wakes up.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun ErrorView(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier,
+    contentPadding: PaddingValues,
+) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(contentPadding).padding(32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("Couldn't load documents", style = MaterialTheme.typography.titleMedium)
+        Text(
+            message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = onRetry) { Text("Try again") }
     }
 }

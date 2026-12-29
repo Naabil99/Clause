@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,17 +19,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import com.example.clauseapp.data.SampleData
-import com.example.clauseapp.models.LegalDocument
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.clauseapp.ui.documents.DocumentsScreen
+import com.example.clauseapp.ui.documents.DocumentsViewModel
+import com.example.clauseapp.ui.workspace.DocumentState
 import com.example.clauseapp.ui.workspace.WorkspaceScreen
+import com.example.clauseapp.ui.workspace.WorkspaceViewModel
+import com.example.clauseapp.ui.workspace.selectedId
 
 data class TabContentParams(
     val currentTab: AppTabs,
-    val selectedDoc: LegalDocument?,
-    val selectedDocId: Int?,
-    val onOpenDocument: (LegalDocument) -> Unit,
+    val documentState: DocumentState,
+    val onOpenDocument: (Int) -> Unit,
     val onCloseDocument: () -> Unit,
+    val onRetryDocument: () -> Unit,
     val onPickDocument: () -> Unit,
     val contentPadding: PaddingValues,
 )
@@ -36,11 +40,10 @@ data class TabContentParams(
 @Composable
 fun RootScreen() {
     var current by rememberSaveable { mutableStateOf(AppTabs.CHAT) }
-    var selectedDocId by rememberSaveable { mutableStateOf<Int?>(null) }
-    val selectedDoc = SampleData.documents.find { it.id == selectedDocId }
+    val workspaceViewModel = viewModel { WorkspaceViewModel() }
+    val documentState by workspaceViewModel.documentState.collectAsState()
 
     var sidebarExpanded by rememberSaveable { mutableStateOf(true) }
-
     val density = LocalDensity.current
     var navBarHeight by remember { mutableStateOf(0.dp) }
 
@@ -49,10 +52,10 @@ fun RootScreen() {
 
         val tabContentParams = TabContentParams(
             currentTab = current,
-            selectedDoc = selectedDoc,
-            selectedDocId = selectedDocId,
-            onOpenDocument = { doc -> selectedDocId = doc.id; current = AppTabs.CHAT },
-            onCloseDocument = { selectedDocId = null },
+            documentState = documentState,
+            onOpenDocument = { id -> workspaceViewModel.open(id); current = AppTabs.CHAT },
+            onCloseDocument = workspaceViewModel::close,
+            onRetryDocument = workspaceViewModel::retry,
             onPickDocument = { current = AppTabs.DOCUMENTS },
             contentPadding = if (useSidebar) PaddingValues() else PaddingValues(bottom = navBarHeight)
         )
@@ -84,20 +87,28 @@ fun RootScreen() {
 @Composable
 private fun TabContent(params: TabContentParams, modifier: Modifier) {
     when (params.currentTab) {
-        AppTabs.CHAT -> WorkspaceScreen(
-            document = params.selectedDoc,
-            onCloseDocument = params.onCloseDocument,
-            onPickDocument = params.onPickDocument,
-            contentPadding = params.contentPadding,
-            modifier = modifier,
-        )
+        AppTabs.CHAT -> {
+            WorkspaceScreen(
+                documentState = params.documentState,
+                onRetryDocument = params.onRetryDocument,
+                onCloseDocument = params.onCloseDocument,
+                onPickDocument = params.onPickDocument,
+                contentPadding = params.contentPadding,
+                modifier = modifier,
+            )
+        }
 
-        AppTabs.DOCUMENTS -> DocumentsScreen(
-            documents = SampleData.documents,
-            selectedDocId = params.selectedDocId,
-            onOpen = params.onOpenDocument,
-            contentPadding = params.contentPadding,
-            modifier = modifier,
-        )
+        AppTabs.DOCUMENTS -> {
+            val documentsViewModel = viewModel { DocumentsViewModel() }
+            val state by documentsViewModel.uiState.collectAsState()
+            DocumentsScreen(
+                state = state,
+                selectedDocId = params.documentState.selectedId,
+                onOpen = params.onOpenDocument,
+                onRetry = documentsViewModel::load,
+                contentPadding = params.contentPadding,
+                modifier = modifier,
+            )
+        }
     }
 }
