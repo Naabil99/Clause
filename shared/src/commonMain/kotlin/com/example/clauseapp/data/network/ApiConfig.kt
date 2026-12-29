@@ -1,3 +1,3 @@
 package com.example.clauseapp.data.network
 
-expect val apiBaseUrl: String
+const val apiBaseUrl = "https://clause-api.onrender.com/"
