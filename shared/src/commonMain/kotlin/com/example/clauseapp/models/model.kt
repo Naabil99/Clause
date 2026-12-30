@@ -1,5 +1,6 @@
 package com.example.clauseapp.models
 
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -26,7 +27,7 @@ data class DocumentSummary(
     val date: LocalDate,
 )
 
-fun LegalDocument.toSummary() = DocumentSummary(id, title, paragraphs.size, fileType)
+fun LegalDocument.toSummary() = DocumentSummary(id, title, paragraphs.size, fileType, date)
 
 
 data class ChatMessage(
