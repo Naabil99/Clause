@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +47,7 @@ fun RootScreen() {
     var sidebarExpanded by rememberSaveable { mutableStateOf(true) }
     val density = LocalDensity.current
     var navBarHeight by remember { mutableStateOf(0.dp) }
+    val tabStateHolder = rememberSaveableStateHolder()
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val useSidebar = maxWidth >= 840.dp
@@ -68,10 +70,14 @@ fun RootScreen() {
                     onToggle = { sidebarExpanded = !sidebarExpanded },
                 )
                 VerticalDivider()
-                TabContent(tabContentParams, modifier = Modifier.weight(1f).fillMaxHeight())
+                tabStateHolder.SaveableStateProvider(key = current.name) {
+                    TabContent(tabContentParams, modifier = Modifier.weight(1f).fillMaxHeight())
+                }
             }
         } else {
-            TabContent(tabContentParams, modifier = Modifier.fillMaxSize())
+            tabStateHolder.SaveableStateProvider(key = current.name) {
+                TabContent(tabContentParams, modifier = Modifier.fillMaxSize())
+            }
             // 2. The bar, floating on top. It's drawn last, so it sits above the content
             FloatingNavBar(
                 current = current,

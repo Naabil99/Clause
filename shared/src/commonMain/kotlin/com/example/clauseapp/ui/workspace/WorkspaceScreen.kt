@@ -7,17 +7,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import com.example.clauseapp.models.ChatMessage
 import com.example.clauseapp.models.LegalDocument
 import com.example.clauseapp.ui.common.LoadState
-import com.example.clauseapp.ui.icons.AppIcons
 import com.example.clauseapp.ui.workspace.chat.ChatPane
 import com.example.clauseapp.ui.workspace.document.DocumentPane
 import com.example.clauseapp.ui.workspace.document.EmptyDocumentPane
@@ -55,8 +55,8 @@ fun WorkspaceScreen(
     val messages = remember(document?.id) {
         mutableStateListOf<ChatMessage>().apply { add(welcomeMessage(document)) }
     }
-    var highlightedId by rememberSaveable(document?.id) { mutableStateOf<String?>(null) }
-    var showDocumentOnPhone by rememberSaveable(document?.id) { mutableStateOf(false) }
+    var highlightedId by rememberSaveable(documentState.selectedId) { mutableStateOf<String?>(null) }
+    var showDocumentOnPhone by rememberSaveable { mutableStateOf(false) }
 
     val sendMessage: (String) -> Unit = { text ->
         messages += ChatMessage(messages.size + 1, fromUser = true, text = text)
@@ -72,11 +72,14 @@ fun WorkspaceScreen(
         val documentWeight by animateFloatAsState(if (maxWidth >= 840.dp) 0.6f else 0.5f)
         if (isCompact) {
             // PHONE: one pane at a time
-            if (document != null && showDocumentOnPhone) {
-                DocumentPane(
-                    document = document,
+            if (documentState is DocumentState.Selected && showDocumentOnPhone) {
+                DocumentArea(
+                    documentState = documentState,
                     highlightedId = highlightedId,
-                    onBack = { showDocumentOnPhone = false },
+                    onPickDocument = onPickDocument,
+                    onCloseDocument = onCloseDocument,
+                    onRetry = onRetryDocument,
+                    onBack = { showDocumentOnPhone = false },                        // NEW
                     contentPadding = contentPadding,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -84,12 +87,10 @@ fun WorkspaceScreen(
                 Column(Modifier.fillMaxSize()) {
                     CompactDocumentBar(
                         documentState = documentState,
-                        highlightedId = highlightedId,
                         onPickDocument = onPickDocument,
+                        onViewDocument = { showDocumentOnPhone = true },
                         onCloseDocument = onCloseDocument,
                         onRetry = onRetryDocument,
-                        contentPadding = contentPadding,
-                        documentWeight = documentWeight
                     )
                     ChatPane(
                         messages = messages,
@@ -103,21 +104,15 @@ fun WorkspaceScreen(
         } else {
             // TABLET / DESKTOP: document (or empty state) + chat side by side
             Row(Modifier.fillMaxSize()) {
-                if (document == null) {
-                    EmptyDocumentPane(
-                        onPickDocument = onPickDocument,
-                        contentPadding = contentPadding,
-                        modifier = Modifier.weight(documentWeight),
-                    )
-                } else {
-                    DocumentPane(
-                        document = document,
-                        highlightedId = highlightedId,
-                        onClose = onCloseDocument,
-                        contentPadding = contentPadding,
-                        modifier = Modifier.weight(documentWeight),
-                    )
-                }
+                DocumentArea(
+                    documentState = documentState,
+                    highlightedId = highlightedId,
+                    onPickDocument = onPickDocument,
+                    onCloseDocument = onCloseDocument,
+                    onRetry = onRetryDocument,
+                    contentPadding = contentPadding,
+                    modifier = Modifier.weight(documentWeight),
+                )
                 VerticalDivider()
                 ChatPane(
                     messages = messages,
@@ -135,37 +130,60 @@ fun WorkspaceScreen(
 @Composable
 private fun CompactDocumentBar(
     documentState: DocumentState,
-    highlightedId: String?,
     onPickDocument: () -> Unit,
+    onViewDocument: () -> Unit,
     onCloseDocument: () -> Unit,
     onRetry: () -> Unit,
-    contentPadding: PaddingValues,
-    documentWeight: Float
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp).heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(AppIcons.Document, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            DocumentArea(
-                documentState = documentState,
-                highlightedId = highlightedId,
-                onPickDocument = onPickDocument,
-                onCloseDocument = onCloseDocument,
-                onRetry = onRetry,
-                contentPadding = contentPadding,
-                modifier = Modifier.weight(documentWeight),
-            )
+            when (documentState) {
+                DocumentState.None -> {
+                    BarText("No document selected")
+                    TextButton(onClick = onPickDocument) { Text("Choose") }
+                }
+
+                is DocumentState.Selected -> when (val load = documentState.load) {
+                    LoadState.Loading -> {
+                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.width(8.dp))
+                        BarText("Opening document…")
+                    }
+
+                    is LoadState.Error -> {
+                        BarText("Couldn't open the document")
+                        TextButton(onClick = onRetry) { Text("Retry") }
+                        TextButton(onClick = onCloseDocument) { Text("Close") }
+                    }
+
+                    is LoadState.Success -> {
+                        BarText(load.data.title)
+                        TextButton(onClick = onViewDocument) { Text("View") }
+                        TextButton(onClick = onCloseDocument) { Text("Close") }
+                    }
+                }
+            }
         }
     }
 }
 
-// Plain functions (not @Composable): they just build data
+@Composable
+private fun RowScope.BarText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f),
+    )
+}
+
 private fun welcomeMessage(document: LegalDocument?) = ChatMessage(
     id = 1,
     fromUser = false,
@@ -184,7 +202,6 @@ private fun fakeReply(id: Int, document: LegalDocument?) =
         ChatMessage(
             id, fromUser = false,
             text = "Placeholder answer based on \"${document.title}\". The real AI comes later.",
-            // firstOrNull: no crash if a document has no paragraphs
             citations = listOfNotNull(document.paragraphs.firstOrNull()?.id),
         )
     }
@@ -199,6 +216,7 @@ private fun DocumentArea(
     onRetry: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier,
+    onBack: (() -> Unit)? = null,
 ) {
     when (documentState) {
         DocumentState.None -> EmptyDocumentPane(onPickDocument, modifier, contentPadding)
@@ -215,12 +233,16 @@ private fun DocumentArea(
                 Text(load.message, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(16.dp))
                 Button(onClick = onRetry) { Text("Try again") }
+                if (onBack != null) {
+                    TextButton(onClick = onBack) { Text("← Back to chat") }
+                }
             }
 
             is LoadState.Success -> DocumentPane(
                 document = load.data,
                 highlightedId = highlightedId,
-                onClose = onCloseDocument,
+                onBack = onBack,
+                onClose = if (onBack == null) onCloseDocument else null,
                 contentPadding = contentPadding,
                 modifier = modifier,
             )
