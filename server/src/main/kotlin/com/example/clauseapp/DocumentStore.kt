@@ -21,8 +21,8 @@ class DocumentStore {
         val paragraphCount = Paragraphs.paragraphId.count()
 
         (Documents leftJoin Paragraphs)
-            .select(Documents.id, Documents.title, Documents.fileType, paragraphCount)
-            .groupBy(Documents.id, Documents.title, Documents.fileType)
+            .select(Documents.id, Documents.title, Documents.fileType,Documents.date, paragraphCount)
+            .groupBy(Documents.id, Documents.title, Documents.fileType, Documents.date)
             .orderBy(Documents.date to SortOrder.DESC, Documents.id to SortOrder.ASC)
             .map { row ->
                 DocumentSummary(
