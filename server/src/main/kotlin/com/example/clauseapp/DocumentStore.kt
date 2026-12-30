@@ -1,9 +1,9 @@
 package com.example.clauseapp
 
-import com.example.clauseapp.models.DocParagraph
-import com.example.clauseapp.models.DocumentSummary
-import com.example.clauseapp.models.FileType
-import com.example.clauseapp.models.LegalDocument
+import com.exampe.clauseapp.models.DocParagraph
+import com.exampe.clauseapp.models.DocumentSummary
+import com.exampe.clauseapp.models.FileType
+import com.exampe.clauseapp.models.LegalDocument
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.SortOrder

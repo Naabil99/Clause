@@ -63,7 +63,7 @@ kotlin {
             implementation(libs.ktor.clientCore)
             implementation(libs.ktor.clientContentNegotiation)
             implementation(libs.ktor.clientSerializationJson)
-            api(libs.kotlinx.datetime)
+            api(project(":core"))
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

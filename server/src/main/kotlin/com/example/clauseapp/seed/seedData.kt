@@ -1,8 +1,8 @@
 package com.example.clauseapp.seed
 
-import com.example.clauseapp.models.DocParagraph
-import com.example.clauseapp.models.FileType
-import com.example.clauseapp.models.LegalDocument
+import com.exampe.clauseapp.models.DocParagraph
+import com.exampe.clauseapp.models.FileType
+import com.exampe.clauseapp.models.LegalDocument
 import kotlinx.datetime.LocalDate
 
 /**

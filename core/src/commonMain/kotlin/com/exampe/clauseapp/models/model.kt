@@ -1,4 +1,4 @@
-package com.example.clauseapp.models
+package com.exampe.clauseapp.models
 
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
