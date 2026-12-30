@@ -35,5 +35,7 @@ data class ChatMessage(
     val fromUser: Boolean,
     val text: String,
     val citations: List<String> = emptyList(),
+    val isStreaming: Boolean = false,
+    val isError: Boolean = false,
 )
 

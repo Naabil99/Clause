@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.kotlinJvm)
     alias(libs.plugins.ktor)
+    alias(libs.plugins.kotlinSerialization)
     application
 }
 
@@ -25,4 +26,7 @@ dependencies {
     implementation(libs.postgresql)
     implementation(libs.hikari)
     implementation(libs.exposed.kotlinDatetime)
+    implementation(libs.ktor.clientCore)
+    implementation(libs.ktor.clientContentNegotiation)
+    implementation(libs.ktor.clientOkhttp)
 }
