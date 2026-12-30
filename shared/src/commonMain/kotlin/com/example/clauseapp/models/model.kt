@@ -13,7 +13,8 @@ data class LegalDocument(
     val id: Int,
     val title: String,
     val paragraphs: List<DocParagraph>,
-    val fileType: FileType = FileType.PLAIN_TEXT
+    val fileType: FileType = FileType.PLAIN_TEXT,
+    val date: LocalDate,
 )
 
 @Serializable
@@ -22,6 +23,7 @@ data class DocumentSummary(
     val title: String,
     val paragraphCount: Int,
     val fileType: FileType,
+    val date: LocalDate,
 )
 
 fun LegalDocument.toSummary() = DocumentSummary(id, title, paragraphs.size, fileType)

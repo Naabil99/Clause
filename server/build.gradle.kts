@@ -24,4 +24,5 @@ dependencies {
     implementation(libs.exposed.jdbc)
     implementation(libs.postgresql)
     implementation(libs.hikari)
+    implementation(libs.exposed.kotlinDatetime)
 }

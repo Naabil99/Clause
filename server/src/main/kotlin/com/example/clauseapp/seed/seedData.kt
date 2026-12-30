@@ -3,6 +3,7 @@ package com.example.clauseapp.seed
 import com.example.clauseapp.models.DocParagraph
 import com.example.clauseapp.models.FileType
 import com.example.clauseapp.models.LegalDocument
+import kotlinx.datetime.LocalDate
 
 /**
  * Realistic (but fictional) seed data: 12 contract templates × 4 variants = 48 documents.
@@ -50,13 +51,16 @@ object SeedData {
         templates.forEachIndexed { templateIndex, template ->
             repeat(VARIANTS_PER_TEMPLATE) { variant ->
                 val n = templateIndex * VARIANTS_PER_TEMPLATE + variant // unique per document
-
+                val day = n % 27 + 1
+                val monthIndex = n % 12
+                val year = 2024 + n % 3
+                val date = LocalDate(year, monthIndex + 1, day)
                 val values = mapOf(
                     "{A}" to companies[n % companies.size],
                     "{B}" to if (template.partyBIsPerson) people[n % people.size]
                     else companies[(n * 7 + 3) % companies.size],
                     "{CITY}" to cities[n % cities.size],
-                    "{DATE}" to "${n % 27 + 1} ${months[n % 12]} ${2024 + n % 3}",
+                    "{DATE}" to "$day ${months[monthIndex]} $year",
                     "{YEARS}" to listOf("two", "three", "five")[n % 3],
                     "{DAYS}" to listOf("30", "60", "90")[(n + 1) % 3],
                     "{AMOUNT}" to listOf("CHF 48,000", "CHF 120,000", "CHF 250,000", "CHF 600,000")[n % 4],
@@ -76,6 +80,7 @@ object SeedData {
                         DocParagraph(id = (i + 1).toString(), text = fill(clause))
                     },
                     fileType = FileType.PLAIN_TEXT,
+                    date = date
                 )
             }
         }

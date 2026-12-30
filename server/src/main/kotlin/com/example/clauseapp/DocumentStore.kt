@@ -6,6 +6,7 @@ import com.example.clauseapp.models.FileType
 import com.example.clauseapp.models.LegalDocument
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.count
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.select
@@ -22,13 +23,14 @@ class DocumentStore {
         (Documents leftJoin Paragraphs)
             .select(Documents.id, Documents.title, Documents.fileType, paragraphCount)
             .groupBy(Documents.id, Documents.title, Documents.fileType)
-            .orderBy(Documents.id)
+            .orderBy(Documents.date to SortOrder.DESC, Documents.id to SortOrder.ASC)
             .map { row ->
                 DocumentSummary(
                     id = row[Documents.id],
                     title = row[Documents.title],
                     paragraphCount = row[paragraphCount].toInt(),
                     fileType = FileType.valueOf(row[Documents.fileType]),
+                    date = row[Documents.date],
                 )
             }
     }
@@ -49,6 +51,7 @@ class DocumentStore {
             title = row[Documents.title],
             paragraphs = paragraphs,
             fileType = FileType.valueOf(row[Documents.fileType]),
+            date = row[Documents.date],
         )
     }
 

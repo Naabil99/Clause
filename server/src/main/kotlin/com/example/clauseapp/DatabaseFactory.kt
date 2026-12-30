@@ -37,6 +37,7 @@ object DatabaseFactory {
                 it[Documents.id] = doc.id
                 it[Documents.title] = doc.title
                 it[Documents.fileType] = doc.fileType.name
+                it[Documents.date] = doc.date
             }
             Paragraphs.batchInsert(doc.paragraphs.withIndex()) { (index, paragraph) ->
                 this[Paragraphs.documentId] = doc.id
