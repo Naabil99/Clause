@@ -35,6 +35,7 @@ import com.example.clauseapp.models.DocumentSummary
 import com.example.clauseapp.models.LegalDocument
 import com.example.clauseapp.ui.common.LoadState
 import com.example.clauseapp.ui.icons.AppIcons
+import kotlinx.datetime.LocalDate
 
 private val MaxContentWidth = 720.dp // stops cards stretching on wide screens
 
@@ -98,15 +99,40 @@ private fun DocumentsList(
             }
         }
 
-        items(documents, key = { it.id }) { doc ->
-            DocumentCard(
-                document = doc,
-                isOpen = doc.id == selectedDocId,
-                onClick = { onOpen(doc.id) },
-            )
+        val documentsByMonth = documents.groupBy { it.date.year to it.date.month }
+        documentsByMonth.forEach { (yearMonth, docsInMonth) ->
+            val [year, month] = yearMonth
+            item(key = "header-$year-${month.ordinal}") {
+                MonthHeader("${monthNames[month.ordinal]} $year")
+            }
+            items(docsInMonth, key = { it.id }) { doc ->
+                DocumentCard(
+                    document = doc,
+                    isOpen = doc.id == selectedDocId,
+                    onClick = { onOpen(doc.id) },
+                )
+            }
         }
     }
 }
+
+@Composable
+private fun MonthHeader(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .fillMaxWidth()
+            .widthIn(max = MaxContentWidth)
+            .padding(top = 12.dp),
+    )
+}
+
+private val monthNames = listOf(
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)
 
 @Composable
 private fun Header(count: Int) {
@@ -169,7 +195,11 @@ private fun DocumentCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "${document.paragraphCount} paragraphs",
+                    text = "${document.date.day} ${
+                        monthNames[document.date.month.ordinal].take(
+                            3
+                        )
+                    } · ${document.paragraphCount} paragraphs",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
