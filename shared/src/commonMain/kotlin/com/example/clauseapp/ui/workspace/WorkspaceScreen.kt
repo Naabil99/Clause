@@ -26,17 +26,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.clauseapp.models.ChatMessage
-import com.example.clauseapp.models.LegalDocument
+import com.exampe.clauseapp.models.ChatMessage
 import com.example.clauseapp.ui.common.LoadState
 import com.example.clauseapp.ui.workspace.chat.ChatPane
 import com.example.clauseapp.ui.workspace.document.DocumentPane
@@ -44,24 +41,20 @@ import com.example.clauseapp.ui.workspace.document.EmptyDocumentPane
 
 @Composable
 fun WorkspaceScreen(
+    messages: List<ChatMessage>,
     documentState: DocumentState,
     onCloseDocument: () -> Unit,
     onRetryDocument: () -> Unit,
     onPickDocument: () -> Unit,
+    onSend: (String) -> Unit,
+    onStop: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val document = documentState.loadedDocument
-    val messages = remember(document?.id) {
-        mutableStateListOf<ChatMessage>().apply { add(welcomeMessage(document)) }
-    }
     var highlightedId by rememberSaveable(documentState.selectedId) { mutableStateOf<String?>(null) }
     var showDocumentOnPhone by rememberSaveable { mutableStateOf(false) }
 
-    val sendMessage: (String) -> Unit = { text ->
-        messages += ChatMessage(messages.size + 1, fromUser = true, text = text)
-        messages += fakeReply(messages.size + 1, document)
-    }
     val openCitation: (String) -> Unit = { id ->
         highlightedId = id
         showDocumentOnPhone = true // ignored on tablets, where both panes are visible
@@ -94,7 +87,9 @@ fun WorkspaceScreen(
                     )
                     ChatPane(
                         messages = messages,
-                        onSend = sendMessage,
+                        canSend = documentState == DocumentState.None || document != null,
+                        onSend = onSend,
+                        onStop = onStop,
                         onCitationClick = openCitation,
                         contentPadding = contentPadding,
                         modifier = Modifier.weight(1f),
@@ -116,7 +111,9 @@ fun WorkspaceScreen(
                 VerticalDivider()
                 ChatPane(
                     messages = messages,
-                    onSend = sendMessage,
+                    canSend = documentState == DocumentState.None || document != null,
+                    onSend = onSend,
+                    onStop = onStop,
                     onCitationClick = openCitation,
                     contentPadding = contentPadding,
                     modifier = Modifier.weight(1f - documentWeight),
@@ -183,29 +180,6 @@ private fun RowScope.BarText(text: String) {
         modifier = Modifier.weight(1f),
     )
 }
-
-private fun welcomeMessage(document: LegalDocument?) = ChatMessage(
-    id = 1,
-    fromUser = false,
-    text = if (document == null) "Hi! Ask me anything, or choose a document to work on."
-    else "I've read \"${document.title}\". Ask me anything about it.",
-)
-
-private fun fakeReply(id: Int, document: LegalDocument?) =
-    if (document == null) {
-        ChatMessage(
-            id,
-            fromUser = false,
-            text = "Placeholder answer. Open a document to get answers with citations."
-        )
-    } else {
-        ChatMessage(
-            id, fromUser = false,
-            text = "Placeholder answer based on \"${document.title}\". The real AI comes later.",
-            citations = listOfNotNull(document.paragraphs.firstOrNull()?.id),
-        )
-    }
-
 
 @Composable
 private fun DocumentArea(

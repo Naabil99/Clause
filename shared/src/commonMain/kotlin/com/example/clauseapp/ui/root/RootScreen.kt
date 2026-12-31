@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.exampe.clauseapp.models.ChatMessage
 import com.example.clauseapp.ui.documents.DocumentsScreen
 import com.example.clauseapp.ui.documents.DocumentsViewModel
 import com.example.clauseapp.ui.workspace.DocumentState
@@ -31,10 +32,13 @@ import com.example.clauseapp.ui.workspace.selectedId
 data class TabContentParams(
     val currentTab: AppTabs,
     val documentState: DocumentState,
+    val messages: List<ChatMessage>,
     val onOpenDocument: (Int) -> Unit,
     val onCloseDocument: () -> Unit,
     val onRetryDocument: () -> Unit,
     val onPickDocument: () -> Unit,
+    val onSend: (String) -> Unit,
+    val onStop: () -> Unit,
     val contentPadding: PaddingValues,
 )
 
@@ -43,6 +47,7 @@ fun RootScreen() {
     var current by rememberSaveable { mutableStateOf(AppTabs.CHAT) }
     val workspaceViewModel = viewModel { WorkspaceViewModel() }
     val documentState by workspaceViewModel.documentState.collectAsState()
+    val messages by workspaceViewModel.messages.collectAsState()
 
     var sidebarExpanded by rememberSaveable { mutableStateOf(true) }
     val density = LocalDensity.current
@@ -58,6 +63,9 @@ fun RootScreen() {
             onOpenDocument = { id -> workspaceViewModel.open(id); current = AppTabs.CHAT },
             onCloseDocument = workspaceViewModel::close,
             onRetryDocument = workspaceViewModel::retry,
+            messages = messages,
+            onSend = workspaceViewModel::send,
+            onStop = workspaceViewModel::stopAnswer,
             onPickDocument = { current = AppTabs.DOCUMENTS },
             contentPadding = if (useSidebar) PaddingValues() else PaddingValues(bottom = navBarHeight)
         )
@@ -100,6 +108,9 @@ private fun TabContent(params: TabContentParams, modifier: Modifier) {
                 onCloseDocument = params.onCloseDocument,
                 onPickDocument = params.onPickDocument,
                 contentPadding = params.contentPadding,
+                onSend = params.onSend,
+                onStop = params.onStop,
+                messages = params.messages,
                 modifier = modifier,
             )
         }

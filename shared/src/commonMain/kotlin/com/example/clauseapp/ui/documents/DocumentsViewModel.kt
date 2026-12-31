@@ -2,9 +2,9 @@ package com.example.clauseapp.ui.documents
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.exampe.clauseapp.models.DocumentSummary
 import com.example.clauseapp.data.AppContainer
 import com.example.clauseapp.data.DocumentRepository
-import com.example.clauseapp.models.DocumentSummary
 import com.example.clauseapp.ui.common.LoadState
 import com.example.clauseapp.ui.common.loadCatching
 import kotlinx.coroutines.flow.MutableStateFlow

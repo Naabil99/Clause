@@ -21,7 +21,8 @@ fun createHttpClient(): HttpClient = HttpClient {
 
     // The free server can take ~1 minute to wake up, so allow a long timeout
     install(HttpTimeout) {
-        requestTimeoutMillis = 70_000
+        requestTimeoutMillis = 120_000
+        socketTimeoutMillis = 70_000
     }
 
     // Base URL per platform (see ApiConfig.kt), so calls can use "documents"

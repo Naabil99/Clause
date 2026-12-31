@@ -1,7 +1,7 @@
 package com.example.clauseapp.data.network
 
-import com.example.clauseapp.models.DocumentSummary
-import com.example.clauseapp.models.LegalDocument
+import com.exampe.clauseapp.models.DocumentSummary
+import com.exampe.clauseapp.models.LegalDocument
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get

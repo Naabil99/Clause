@@ -1,8 +1,10 @@
 package com.example.clauseapp.data
 
+import com.exampe.clauseapp.models.DocumentSummary
+import com.exampe.clauseapp.models.LegalDocument
+import com.example.clauseapp.data.network.ChatApi
 import com.example.clauseapp.data.network.DocumentApi
-import com.example.clauseapp.models.DocumentSummary
-import com.example.clauseapp.models.LegalDocument
+import com.example.clauseapp.data.network.createHttpClient
 
 // The single place the app asks for documents (like an Angular service).
 // ViewModels don't know if data comes from the network or the cache.
@@ -23,5 +25,8 @@ class DocumentRepository(
 // Very simple "dependency injection": one shared repository for the whole app.
 // (Later this could be replaced by a DI library like Koin.)
 object AppContainer {
-    val documentRepository: DocumentRepository by lazy { DocumentRepository() }
+    private val httpClient by lazy { createHttpClient() }
+    val documentRepository by lazy { DocumentRepository(DocumentApi(httpClient)) }
+
+    val chatApi by lazy { ChatApi(httpClient) }
 }
