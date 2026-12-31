@@ -1,3 +1,0 @@
-git add .github/workflows/ios.yml
-git commit -m "Add iOS build"
-git push
