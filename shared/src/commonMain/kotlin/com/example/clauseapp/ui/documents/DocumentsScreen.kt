@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.exampe.clauseapp.models.DocumentSummary
 import com.example.clauseapp.ui.common.LoadState
+import com.example.clauseapp.ui.common.StatusBarFade
 import com.example.clauseapp.ui.icons.AppIcons
 
 private val MaxContentWidth = 720.dp // stops cards stretching on wide screens
@@ -74,43 +75,46 @@ private fun DocumentsList(
     modifier: Modifier,
     contentPadding: PaddingValues,
 ) {
-    LazyColumn(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            end = 16.dp,
-            top = 24.dp,
-            bottom = 16.dp + contentPadding.calculateBottomPadding(),
-        ),
-    ) {
-        item { Header(count = documents.size) }
+    Box(modifier) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 24.dp + contentPadding.calculateTopPadding(),
+                bottom = 16.dp + contentPadding.calculateBottomPadding(),
+            ),
+        ) {
+            item { Header(count = documents.size) }
 
-        if (documents.isEmpty()) {
-            item {
-                Text(
-                    "No documents yet",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (documents.isEmpty()) {
+                item {
+                    Text(
+                        "No documents yet",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            val documentsByMonth = documents.groupBy { it.date.year to it.date.month }
+            documentsByMonth.forEach { (yearMonth, docsInMonth) ->
+                val [year, month] = yearMonth
+                item(key = "header-$year-${month.ordinal}") {
+                    MonthHeader("${monthNames[month.ordinal]} $year")
+                }
+                items(docsInMonth, key = { it.id }) { doc ->
+                    DocumentCard(
+                        document = doc,
+                        isOpen = doc.id == selectedDocId,
+                        onClick = { onOpen(doc.id) },
+                    )
+                }
             }
         }
-
-        val documentsByMonth = documents.groupBy { it.date.year to it.date.month }
-        documentsByMonth.forEach { (yearMonth, docsInMonth) ->
-            val [year, month] = yearMonth
-            item(key = "header-$year-${month.ordinal}") {
-                MonthHeader("${monthNames[month.ordinal]} $year")
-            }
-            items(docsInMonth, key = { it.id }) { doc ->
-                DocumentCard(
-                    document = doc,
-                    isOpen = doc.id == selectedDocId,
-                    onClick = { onOpen(doc.id) },
-                )
-            }
-        }
+        StatusBarFade(contentPadding.calculateTopPadding())
     }
 }
 

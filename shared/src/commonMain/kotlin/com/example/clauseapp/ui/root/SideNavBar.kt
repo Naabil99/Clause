@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -42,6 +43,7 @@ fun SideNavBar(
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues()
 ) {
     val width by animateDpAsState(
         targetValue = if (expanded) 200.dp else 72.dp,
@@ -52,7 +54,7 @@ fun SideNavBar(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
-            modifier = Modifier.padding(12.dp).selectableGroup(),
+            modifier = Modifier.padding(contentPadding).padding(12.dp).selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             IconButton(

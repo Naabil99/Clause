@@ -1,14 +1,28 @@
 package com.example.clauseapp.ui.root
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,8 +31,10 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.exampe.clauseapp.models.ChatMessage
@@ -54,7 +70,21 @@ fun RootScreen() {
     var navBarHeight by remember { mutableStateOf(0.dp) }
     val tabStateHolder = rememberSaveableStateHolder()
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val safeArea = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    val safeTop = safeArea.asPaddingValues().calculateTopPadding()
+    val safeBottom = safeArea.asPaddingValues().calculateBottomPadding()
+
+    val keyboard = WindowInsets.ime
+    val keyboardOpen by remember(keyboard, density) {
+        derivedStateOf { keyboard.getBottom(density) > 0 }
+    }
+    val focusManager = LocalFocusManager.current
+
+    BoxWithConstraints(
+        Modifier.fillMaxSize()
+            .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }
+            .windowInsetsPadding(safeArea.only(WindowInsetsSides.Horizontal))
+    ) {
         val useSidebar = maxWidth >= 840.dp
 
         val tabContentParams = TabContentParams(
@@ -67,7 +97,10 @@ fun RootScreen() {
             onSend = workspaceViewModel::send,
             onStop = workspaceViewModel::stopAnswer,
             onPickDocument = { current = AppTabs.DOCUMENTS },
-            contentPadding = if (useSidebar) PaddingValues() else PaddingValues(bottom = navBarHeight)
+            contentPadding = PaddingValues(
+                top = safeTop,
+                bottom = if (useSidebar) safeBottom else navBarHeight,
+            )
         )
         if (useSidebar) {
             Row(Modifier.fillMaxSize()) {
@@ -76,6 +109,7 @@ fun RootScreen() {
                     onSelect = { current = it },
                     expanded = sidebarExpanded,
                     onToggle = { sidebarExpanded = !sidebarExpanded },
+                    contentPadding = PaddingValues(top = safeTop, bottom = safeBottom),
                 )
                 VerticalDivider()
                 tabStateHolder.SaveableStateProvider(key = current.name) {
@@ -86,14 +120,23 @@ fun RootScreen() {
             tabStateHolder.SaveableStateProvider(key = current.name) {
                 TabContent(tabContentParams, modifier = Modifier.fillMaxSize())
             }
-            // 2. The bar, floating on top. It's drawn last, so it sits above the content
-            FloatingNavBar(
-                current = current,
-                onSelect = { current = it },
-                modifier = Modifier.align(Alignment.BottomCenter)
-                    .onSizeChanged { size -> navBarHeight = with(density) { size.height.toDp() } }
-                    .padding(10.dp),
-            )
+            AnimatedVisibility(
+                visible = !keyboardOpen,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
+                FloatingNavBar(
+                    current = current,
+                    onSelect = { current = it },
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                        .onSizeChanged { size ->
+                            navBarHeight = with(density) { size.height.toDp() }
+                        }
+                        .padding(10.dp)
+                        .padding(top = 4.dp, bottom = if (safeBottom > 0.dp) safeBottom else 10.dp),
+                )
+            }
         }
     }
 }

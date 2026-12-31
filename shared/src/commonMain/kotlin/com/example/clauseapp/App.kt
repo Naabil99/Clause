@@ -13,7 +13,7 @@ import com.example.clauseapp.ui.theme.ClauseTheme
 @Preview
 fun App() {
     ClauseTheme {
-        Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
+        Surface(Modifier.fillMaxSize()) {
             RootScreen()
         }
     }

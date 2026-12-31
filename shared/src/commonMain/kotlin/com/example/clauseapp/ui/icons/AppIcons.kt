@@ -106,4 +106,22 @@ object AppIcons {
                 close()
             }
         }.build()
+
+    val Send: ImageVector
+        get() = ImageVector.Builder("Send", 24.dp, 24.dp, 24f, 24f).apply {
+            path(
+                stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f,
+                strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(12f, 20f); verticalLineTo(4f)
+                moveTo(5f, 11f); lineTo(12f, 4f); lineTo(19f, 11f)
+            }
+        }.build()
+
+    val Stop: ImageVector
+        get() = ImageVector.Builder("Stop", 24.dp, 24.dp, 24f, 24f).apply {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(6f, 6f); horizontalLineTo(18f); verticalLineTo(18f); horizontalLineTo(6f); close()
+            }
+        }.build()
 }

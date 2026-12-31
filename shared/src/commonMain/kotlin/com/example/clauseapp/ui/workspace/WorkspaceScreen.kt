@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.exampe.clauseapp.models.ChatMessage
 import com.example.clauseapp.ui.common.LoadState
@@ -84,6 +85,7 @@ fun WorkspaceScreen(
                         onViewDocument = { showDocumentOnPhone = true },
                         onCloseDocument = onCloseDocument,
                         onRetry = onRetryDocument,
+                        topPadding = contentPadding.calculateTopPadding()
                     )
                     ChatPane(
                         messages = messages,
@@ -91,7 +93,7 @@ fun WorkspaceScreen(
                         onSend = onSend,
                         onStop = onStop,
                         onCitationClick = openCitation,
-                        contentPadding = contentPadding,
+                        contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -131,13 +133,15 @@ private fun CompactDocumentBar(
     onViewDocument: () -> Unit,
     onCloseDocument: () -> Unit,
     onRetry: () -> Unit,
+    topPadding: Dp
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp).heightIn(min = 48.dp),
+            modifier = Modifier.padding(top = topPadding)
+                .padding(horizontal = 12.dp, vertical = 4.dp).heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             when (documentState) {
